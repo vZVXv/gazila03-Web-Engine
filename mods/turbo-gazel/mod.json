@@ -1,0 +1,9 @@
+{
+  "id": "turbo-gazel",
+  "name": "Турбо-Газель",
+  "version": "1.0",
+  "author": "Gazila 03 Web SDK",
+  "description": "Увеличивает разгон, максимальную скорость и запас времени на 50%, добавляет индикатор TURBO.",
+  "enabled": false,
+  "script": "mod.js"
+}

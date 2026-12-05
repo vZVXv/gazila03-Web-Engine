@@ -1,0 +1,12 @@
+{
+  "mods": [
+    "bugfixes",
+    "optimization",
+    "widescreen-16-9",
+    "zvx-ui",
+    "pc-controls",
+    "offroad-4x4",
+    "turbo-gazel",
+    "rich-start"
+  ]
+}

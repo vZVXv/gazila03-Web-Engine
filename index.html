@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Газила 03 (360×360) — Web Launcher</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <main class="stage-column">
+      <div id="stage-wrap" class="stage-wrap">
+        <canvas id="game-canvas" width="360" height="360"></canvas>
+        <div id="stage-fps-pill" class="stage-fps-pill" hidden>60 FPS · 0.0ms</div>
+
+        <!-- Two-Column Launcher Overlay: Terminal + JAR Key + Play Button | Mods Manager -->
+        <div id="boot-overlay" class="boot-overlay">
+          <div class="launcher-grid">
+
+            <!-- LEFT: System Integrity Terminal + JAR Key + Play Button -->
+            <section class="terminal-window">
+              <div class="terminal-bar">
+                <div class="term-dots">
+                  <span class="dot red"></span>
+                  <span class="dot yellow"></span>
+                  <span class="dot green"></span>
+                </div>
+                <span class="term-title">GAZILA 03 // INTEGRITY &amp; LAUNCH TERMINAL</span>
+                <span id="term-badge" class="term-badge">CHECKING</span>
+              </div>
+
+              <div id="terminal-log" class="terminal-log"></div>
+
+              <!-- JAR Key Gate (unlocked after [BUILD OK]) -->
+              <div id="jar-gate" class="jar-gate" hidden>
+                <div id="drop-zone" class="drop-zone">
+                  <div id="gate-head" class="gate-head">🔑 ТРЕБУЕТСЯ ОРИГИНАЛЬНЫЙ .JAR-КЛЮЧ</div>
+                  <p id="gate-desc" class="gate-desc">
+                    Сборка не содержит защищённых авторским правом ассетов игры.<br>
+                    Перетащите оригинальный <strong>360x640-gazila-03.jar</strong> сюда —
+                    ресурсы (<code>/lng</code>, <code>d0–d3</code>, <code>l0–l8</code>, <code>s0–s7.mid</code>)
+                    распакуются локально в памяти браузера.
+                  </p>
+                  <div class="picker-row">
+                    <label class="btn secondary small">
+                      🔑 Выбрать .jar-ключ
+                      <input id="jar-file-input" type="file" accept=".jar" hidden>
+                    </label>
+                    <button id="btn-gate-clear-jar" class="btn tiny danger" hidden>Сбросить ключ</button>
+                  </div>
+                  <label class="remember-row">
+                    <input id="chk-remember-key" type="checkbox" checked>
+                    <span>Запомнить ключ локально (IndexedDB)</span>
+                  </label>
+                  <div id="error-box" class="error-box" hidden></div>
+                </div>
+
+                <!-- FPS Selector (unlocked ONLY when mods/optimization is enabled!) -->
+                <div id="fps-launch-row" class="fps-launch-row">
+                  <label class="fps-inline-label">
+                    <span>⚡ Лимит FPS:</span>
+                    <select id="launch-fps-select">
+                      <option value="18">18 FPS (Классика J2ME)</option>
+                      <option value="30">30 FPS (Плавный)</option>
+                      <option value="60" selected>60 FPS (Рекомендуется)</option>
+                      <option value="120">120 FPS (Высокий)</option>
+                      <option value="0">Авто (Гц монитора)</option>
+                    </select>
+                  </label>
+                  <span id="launch-fps-lock-note" class="fps-lock-note" hidden>нужен мод «Оптимизация»</span>
+                  <label class="remember-row">
+                    <input id="chk-launch-fps-hud" type="checkbox">
+                    <span>Счётчик FPS</span>
+                  </label>
+                </div>
+
+                <!-- Fullscreen F11 Recommendation Notice -->
+                <div class="fullscreen-hint">
+                  ⛶ Рекомендуется играть в полноэкранном режиме (<kbd>F11</kbd>) · Панель настроек в игре — <kbd>F2</kbd>
+                </div>
+
+                <!-- Manual Play Button (stays disabled until BUILD OK + Valid JAR!) -->
+                <div class="play-row">
+                  <button id="btn-play" class="btn play-btn" disabled>
+                    🔒 СНАЧАЛА ЗАГРУЗИТЕ .JAR-КЛЮЧ
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- RIGHT: Mods Manager Panel (mods/) -->
+            <section id="mods-panel" class="mods-window">
+              <div class="terminal-bar">
+                <span class="term-title">🧩 МОДЫ (папка mods/)</span>
+                <span id="mods-count-badge" class="term-badge">0 АКТИВНО</span>
+              </div>
+
+              <div class="mods-toolbar">
+                <span class="mods-hint">Накладываются поверх игры сверху вниз</span>
+                <div class="mods-actions">
+                  <label class="btn tiny secondary" title="Добавить мод из .zip">
+                    + .zip
+                    <input id="mod-zip-input" type="file" accept=".zip" multiple hidden>
+                  </label>
+                  <label class="btn tiny secondary" title="Подключить папку с mod.json">
+                    + Папка
+                    <input id="mod-dir-input" type="file" webkitdirectory multiple hidden>
+                  </label>
+                </div>
+              </div>
+
+              <div id="mods-list" class="mods-list">
+                <div class="mods-empty">Сканирование папки mods/...</div>
+              </div>
+
+              <div class="mods-footer">
+                Перетащите <code>.zip</code>-мод в эту панель или положите папку с <code>mod.json</code> в <code>mods/</code>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+
+      <footer class="status-bar">
+        <span id="status-text" class="status-text">Терминал: проверка целостности файлов сборки...</span>
+        <div class="status-right">
+          <span id="key-badge" class="badge-key" hidden>🔑 Ключ не загружен</span>
+          <span id="fps-badge" class="badge-fps" hidden>60 FPS</span>
+          <span class="badge-res">360×360 · Газила 03</span>
+          <div class="bottom-controls">
+            <button id="btn-debug-toggle" class="bar-btn debug-btn" title="Дебаг-инспектор рендера (F8)" hidden>🛠 Дебаг</button>
+            <button id="btn-quick-mute" class="bar-btn icon-only" title="Вкл/выкл звук">🔊</button>
+            <button id="btn-quick-fs" class="bar-btn icon-only" title="Полный экран">⛶</button>
+            <button id="btn-drawer-toggle" class="bar-btn accent" title="Панель управления (F2)">⚙ Панель</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Reserve Drawer (F2) -->
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="reserve-drawer" class="sidebar drawer-closed">
+      <div class="drawer-header">
+        <span>Панель · Газила 03 Web Engine</span>
+        <button id="btn-drawer-close" class="btn tiny">✕</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Кадры, звук и скорость</div>
+        <div class="control-row">
+          <label class="field-label">Целевой FPS
+            <select id="fps-select">
+              <option value="18">18 FPS (Классика)</option>
+              <option value="30">30 FPS (Плавный)</option>
+              <option value="60" selected>60 FPS (Стандарт)</option>
+              <option value="120">120 FPS (Высокий)</option>
+              <option value="0">Авто (Гц монитора)</option>
+            </select>
+            <span id="drawer-fps-lock-note" class="fps-lock-note" hidden>Заблокировано (мод «Оптимизация» выкл.)</span>
+          </label>
+          <label class="remember-row" style="margin-top:14px;">
+            <input id="chk-fps-hud" type="checkbox">
+            <span>Счётчик FPS</span>
+          </label>
+        </div>
+        <div class="control-row">
+          <label class="field-label">Скорость
+            <select id="speed-select">
+              <option value="0.85">0.85×</option>
+              <option value="1" selected>1× (оригинал)</option>
+              <option value="1.25">1.25×</option>
+              <option value="1.5">1.5×</option>
+            </select>
+          </label>
+          <button id="btn-fullscreen" class="btn small">⛶ Экран</button>
+        </div>
+        <div class="control-row">
+          <button id="btn-mute" class="btn small">🔊 Звук вкл</button>
+          <input id="vol-slider" type="range" min="0" max="1" step="0.05" value="0.7">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">ПК-управление</div>
+        <ul class="keys-list">
+          <li><span>W / ▲</span><b>Газ / Нитро (удерживать)</b></li>
+          <li><span>S / ▼</span><b>Тормоз / Задний ход</b></li>
+          <li><span>A, D / ◄, ►</span><b>Поворот руля</b></li>
+          <li><span>Enter / Space / Q</span><b>Выбор / Левая софт-клавиша</b></li>
+          <li><span>Esc / E / Backspace</span><b>Пауза / Назад (правая софт)</b></li>
+          <li><span>0–9, *, #</span><b>Клавиши телефона</b></li>
+          <li><span>F2 / F11</span><b>Панель / Полный экран</b></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title row-between">
+          <span>Пульт J2ME</span>
+          <button id="btn-keypad" class="btn tiny">Показать</button>
+        </div>
+        <div id="virtual-keypad" class="keypad-wrap collapsed">
+          <div class="soft-row">
+            <button data-key="-6" class="kbtn soft">Левая (Q)</button>
+            <button data-key="-5" class="kbtn fire">OK</button>
+            <button data-key="-7" class="kbtn soft">Правая (E)</button>
+          </div>
+          <div class="dpad">
+            <div></div><button data-key="-1" class="kbtn">▲</button><div></div>
+            <button data-key="-3" class="kbtn">◀</button>
+            <button data-key="-5" class="kbtn fire">●</button>
+            <button data-key="-4" class="kbtn">▶</button>
+            <div></div><button data-key="-2" class="kbtn">▼</button><div></div>
+          </div>
+          <div class="numpad">
+            <button data-key="49" class="kbtn">1</button>
+            <button data-key="50" class="kbtn">2</button>
+            <button data-key="51" class="kbtn">3</button>
+            <button data-key="52" class="kbtn">4</button>
+            <button data-key="53" class="kbtn">5</button>
+            <button data-key="54" class="kbtn">6</button>
+            <button data-key="55" class="kbtn">7</button>
+            <button data-key="56" class="kbtn">8</button>
+            <button data-key="57" class="kbtn">9</button>
+            <button data-key="42" class="kbtn">*</button>
+            <button data-key="48" class="kbtn">0</button>
+            <button data-key="35" class="kbtn">#</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel actions-panel">
+        <div id="telemetry-box" class="telemetry-box">Ожидание запуска...</div>
+        <button id="btn-drawer-debug" class="btn small secondary" hidden>🛠 Дебаг-инспектор (F8)</button>
+        <button id="btn-return-launcher" class="btn small secondary">🧩 В лаунчер / моды</button>
+        <button id="btn-reload-jar" class="btn small secondary">🔑 Сменить .jar-ключ</button>
+        <button id="btn-reset-saves" class="btn small danger">🗑 Сброс сохранений</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/j2me/zip.js"></script>
+  <script src="js/j2me/midi.js"></script>
+  <script src="js/j2me/runtime.js"></script>
+  <script src="js/j2me/modloader.js"></script>
+  <script src="mods/mods.js"></script>
+  <script src="js/game/gazila03.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
