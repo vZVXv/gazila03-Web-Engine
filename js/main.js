@@ -253,7 +253,7 @@
 
     const buildFiles = [
       { path: 'index.html',           check: () => !!document.getElementById('game-canvas') },
-      { path: 'style.css',            check: () => Array.from(document.styleSheets).some((s) => (s.href || '').includes('style.css')) },
+      { path: 'css/style.css',        check: () => Array.from(document.styleSheets).some((s) => (s.href || '').includes('css/style.css')) },
       { path: 'js/j2me/zip.js',       check: () => !!(window.JarReader && window.JarReader.extract && window.JarReader[APP.verifyFn]) },
       { path: 'js/j2me/midi.js',      check: () => !!(window.MidiSynth && window.MidiSynth.parseMidi && window.MidiSynth.MidiTrackPlayer) },
       { path: 'js/j2me/runtime.js',   check: () => !!(window.J2ME && window.J2ME.DirectUtils && window.J2ME.VFS && window.J2ME.RecordStore) },
